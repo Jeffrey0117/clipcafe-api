@@ -30,6 +30,21 @@ test('loadEnv skips comments and blank lines, trims whitespace', () => {
   assert.equal(env.ENVTEST_C, 'spaced value')
 })
 
+test('loadEnv strips dotenv-style surrounding quotes', () => {
+  const dir = tempDir()
+  fs.writeFileSync(
+    path.join(dir, '.env'),
+    'ENVTEST_Q1="3100"\nENVTEST_Q2=\'60000\'\nENVTEST_Q3=""\nENVTEST_Q4="\nENVTEST_Q5="mixed\'\n'
+  )
+  const env = {}
+  loadEnv(dir, env)
+  assert.equal(env.ENVTEST_Q1, '3100')
+  assert.equal(env.ENVTEST_Q2, '60000')
+  assert.equal(env.ENVTEST_Q3, '')
+  assert.equal(env.ENVTEST_Q4, '"')
+  assert.equal(env.ENVTEST_Q5, '"mixed\'')
+})
+
 test('loadEnv never overrides existing values', () => {
   const dir = tempDir()
   fs.writeFileSync(path.join(dir, '.env'), 'ENVTEST_D=file\n')
