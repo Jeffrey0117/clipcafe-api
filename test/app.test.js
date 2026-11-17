@@ -59,6 +59,30 @@ test('GET /api/search without q returns 400', async () => {
   }
 })
 
+test('GET /api/search rejects an over-long q without calling upstream', async () => {
+  const { base, calls, close } = await startApp()
+  try {
+    const res = await fetch(`${base}/api/search?q=${'x'.repeat(501)}`)
+    assert.equal(res.status, 400)
+    const body = await res.json()
+    assert.equal(body.success, false)
+    assert.equal(calls.length, 0)
+  } finally {
+    close()
+  }
+})
+
+test('GET /api/search accepts q at the length limit', async () => {
+  const { base, calls, close } = await startApp()
+  try {
+    const res = await fetch(`${base}/api/search?q=${'x'.repeat(500)}`)
+    assert.equal(res.status, 200)
+    assert.equal(calls.length, 1)
+  } finally {
+    close()
+  }
+})
+
 test('GET /api/search passes sanitized paging params upstream', async () => {
   const { base, calls, close } = await startApp()
   try {

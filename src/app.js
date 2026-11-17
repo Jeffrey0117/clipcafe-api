@@ -9,6 +9,9 @@ const { mountMediaRoutes } = require('./media-routes')
 const MAX_SIZE = 90
 const MAX_FROM = 10000 - MAX_SIZE
 const MAX_SLOP = 10
+// No real subtitle phrase is this long; the cap keeps an unbounded query
+// string out of the cache keys and the error log.
+const MAX_Q_LENGTH = 500
 const THUMB_MAX_AGE_SECONDS = 365 * 24 * 60 * 60
 const THUMB_ERROR_STATUS = { not_found: 404, busy: 503, failed: 502 }
 
@@ -31,6 +34,9 @@ function clamp(value, min, max) {
 function parseSearchParams(query) {
   const q = firstString(query.q).trim()
   if (!q) return { error: 'q is required' }
+  if (q.length > MAX_Q_LENGTH) {
+    return { error: `q must be at most ${MAX_Q_LENGTH} characters` }
+  }
   return {
     params: {
       q,
