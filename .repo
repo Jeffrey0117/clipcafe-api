@@ -1,0 +1,14 @@
+{
+  "repo": 1,
+  "name": "clipcafe",
+  "what": "Thin JSON API over clip.cafe phrase search",
+  "kind": "service",
+  "work": {
+    "run": "npm run dev",
+    "test": "npm test"
+  },
+  "box": {
+    "node": "22",
+    "start": "node server.js"
+  }
+}
